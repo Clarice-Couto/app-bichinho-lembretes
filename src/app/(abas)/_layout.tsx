@@ -1,9 +1,13 @@
 import { Tabs } from 'expo-router';
-import { Text } from 'react-native';
-import { cores } from '../../tema';
+import { Platform, StyleSheet } from 'react-native';
+import { Icone, type NomeIcone } from '../../componentes/Icone';
+import { cores, fontes } from '../../tema';
 
-function Icone({ emoji, focado }: { emoji: string; focado: boolean }) {
-  return <Text style={{ fontSize: 22, opacity: focado ? 1 : 0.45 }}>{emoji}</Text>;
+function icone(nome: NomeIcone) {
+  function IconeDaAba({ color }: { color: unknown }) {
+    return <Icone nome={nome} tamanho={23} cor={typeof color === 'string' ? color : cores.texto3} />;
+  }
+  return IconeDaAba;
 }
 
 export default function Abas() {
@@ -12,18 +16,20 @@ export default function Abas() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: cores.verdeEscuro,
-        tabBarInactiveTintColor: cores.texto2,
-        tabBarStyle: { backgroundColor: cores.fundo, borderTopColor: cores.borda },
-        tabBarLabelStyle: { fontWeight: '600' },
+        tabBarInactiveTintColor: cores.texto3,
+        tabBarStyle: {
+          backgroundColor: cores.cartao,
+          borderTopColor: cores.borda,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          ...(Platform.OS === 'web' ? { height: 64, paddingBottom: 8 } : null),
+        },
+        tabBarLabelStyle: { fontFamily: fontes.medio, fontSize: 11, lineHeight: 14 },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Casa', tabBarIcon: ({ focused }) => <Icone emoji="🌵" focado={focused} /> }} />
-      <Tabs.Screen
-        name="guardados"
-        options={{ title: 'Guardados', tabBarIcon: ({ focused }) => <Icone emoji="📦" focado={focused} /> }}
-      />
-      <Tabs.Screen name="pessoas" options={{ title: 'Pessoas', tabBarIcon: ({ focused }) => <Icone emoji="👥" focado={focused} /> }} />
-      <Tabs.Screen name="ajustes" options={{ title: 'Ajustes', tabBarIcon: ({ focused }) => <Icone emoji="⚙️" focado={focused} /> }} />
+      <Tabs.Screen name="index" options={{ title: 'Início', tabBarIcon: icone('casa') }} />
+      <Tabs.Screen name="guardados" options={{ title: 'Guardados', tabBarIcon: icone('caixa') }} />
+      <Tabs.Screen name="pessoas" options={{ title: 'Pessoas', tabBarIcon: icone('pessoas') }} />
+      <Tabs.Screen name="ajustes" options={{ title: 'Ajustes', tabBarIcon: icone('ajustes') }} />
     </Tabs>
   );
 }

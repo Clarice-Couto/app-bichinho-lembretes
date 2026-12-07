@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Mandacaru } from '../componentes/Mandacaru';
-import { Botao } from '../componentes/ui';
+import { Icone } from '../componentes/Icone';
+import { Botao, estiloCampo } from '../componentes/ui';
 import { useGuardados } from '../estado/guardados';
 import { pedirPermissao } from '../lembretes/notificacoes';
-import { cores } from '../tema';
+import { cores, fontes, texto } from '../tema';
 
 export default function BoasVindas() {
   const { mudarAjustes, ajustes } = useGuardados();
@@ -25,7 +26,7 @@ export default function BoasVindas() {
         <ScrollView contentContainerStyle={styles.conteudo} keyboardShouldPersistTaps="handled">
           <View style={styles.balao}>
             <Text style={styles.fala}>
-              {passo === 0 && 'Oxe, tu chegou! 🌸\nEu sou o Mandacaru.'}
+              {passo === 0 && 'Oxe, tu chegou!\nEu sou o Mandacaru.'}
               {passo === 1 && 'Funciona assim: tu me conta o que não quer esquecer, e eu guardo.'}
               {passo === 2 && `${nome.trim() ? `Prazer, ${nome.trim()}! ` : ''}Posso te avisar na hora certa? Prometo não ser chato. Muito.`}
             </Text>
@@ -55,14 +56,17 @@ export default function BoasVindas() {
               <Exemplo frase="A Maria me pediu o relatório até sexta" vira="Cobrança da Maria · sexta" />
               <Exemplo frase="Ligar pro dentista amanhã às 15h" vira="Tarefa · amanhã às 15h" />
               <Exemplo frase="Tive uma ideia: um podcast" vira="Ideia · te devolvo no domingo" />
-              <Text style={styles.privado}>🔒 Tudo fica só no teu celular.</Text>
+              <View style={styles.privado}>
+                <Icone nome="cadeado" tamanho={16} cor={cores.texto2} />
+                <Text style={texto.apoio}>Tudo fica só no teu celular.</Text>
+              </View>
               <Botao rotulo="Entendi!" onPress={() => setPasso(2)} />
             </View>
           )}
 
           {passo === 2 && (
             <View style={styles.bloco}>
-              <Botao rotulo="Pode me avisar 🔔" onPress={() => terminar(true)} />
+              <Botao rotulo="Pode me avisar" icone="sino" onPress={() => terminar(true)} />
               <Botao rotulo="Agora não" tipo="secundario" onPress={() => terminar(false)} />
             </View>
           )}
@@ -76,50 +80,55 @@ function Exemplo({ frase, vira }: { frase: string; vira: string }) {
   return (
     <View style={styles.exemplo}>
       <Text style={styles.exemploFrase}>“{frase}”</Text>
-      <Text style={styles.exemploVira}>→ {vira}</Text>
+      <View style={styles.exemploLinha}>
+        <Icone nome="seta" tamanho={15} cor={cores.verdeEscuro} traco={2} />
+        <Text style={styles.exemploVira}>{vira}</Text>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  conteudo: { alignItems: 'center', padding: 24, paddingTop: 32 },
+  conteudo: { alignItems: 'center', padding: 24, paddingTop: 40 },
   balao: {
     backgroundColor: cores.cartao,
-    borderRadius: 20,
+    borderRadius: 18,
     paddingVertical: 16,
     paddingHorizontal: 20,
-    maxWidth: 330,
-    borderWidth: 1,
+    maxWidth: 320,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: cores.borda,
+    shadowColor: '#000',
+    shadowOpacity: 0.04,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
   },
   pontaBalao: {
-    width: 16,
-    height: 16,
+    width: 14,
+    height: 14,
     backgroundColor: cores.cartao,
-    borderRightWidth: 1,
-    borderBottomWidth: 1,
+    borderRightWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: cores.borda,
     transform: [{ rotate: '45deg' }],
-    marginTop: -9,
+    marginTop: -8,
     marginBottom: 4,
   },
-  fala: { fontSize: 19, color: cores.texto, textAlign: 'center', lineHeight: 27 },
-  bloco: { alignSelf: 'stretch', gap: 12, marginTop: 20 },
-  texto: { fontSize: 16, color: cores.texto, fontWeight: '600', textAlign: 'center' },
-  campo: {
+  fala: { fontSize: 18, color: cores.texto, textAlign: 'center', lineHeight: 26, fontFamily: fontes.regular },
+  bloco: { alignSelf: 'stretch', gap: 12, marginTop: 24 },
+  texto: { ...texto.corpoForte, textAlign: 'center' },
+  campo: { ...estiloCampo, fontSize: 17, paddingVertical: 14, textAlign: 'center' },
+  exemplo: {
     backgroundColor: cores.cartao,
     borderRadius: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 17,
-    color: cores.texto,
-    borderWidth: 1,
+    padding: 14,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: cores.borda,
-    textAlign: 'center',
+    gap: 6,
   },
-  exemplo: { backgroundColor: cores.cartao, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: cores.borda },
-  exemploFrase: { fontSize: 15, color: cores.texto, fontStyle: 'italic' },
-  exemploVira: { fontSize: 14, color: cores.verdeEscuro, fontWeight: '700', marginTop: 4 },
-  privado: { textAlign: 'center', color: cores.texto2, fontSize: 14 },
+  exemploFrase: { fontSize: 15, color: cores.texto, fontFamily: fontes.regular },
+  exemploLinha: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  exemploVira: { fontSize: 14, color: cores.verdeEscuro, fontFamily: fontes.semi },
+  privado: { flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center' },
 });

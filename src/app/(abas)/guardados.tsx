@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Tipo } from '../../cerebro/entender';
+import { Icone } from '../../componentes/Icone';
 import { ItemLinha } from '../../componentes/ItemLinha';
-import { Chip } from '../../componentes/ui';
+import { Cabecalho, Chip, Grupo, Rotulo } from '../../componentes/ui';
 import { useGuardados } from '../../estado/guardados';
-import { rotuloTipo } from '../../personalidade/falas';
-import { corTipo, cores } from '../../tema';
+import { corTipo, cores, fontes, texto } from '../../tema';
 
 const ORDEM: Tipo[] = ['cobranca', 'tarefa', 'compra', 'ideia'];
 const PLURAL: Record<Tipo, string> = { cobranca: 'Cobranças', tarefa: 'Tarefas', compra: 'Compras', ideia: 'Ideias' };
@@ -30,47 +30,55 @@ export default function Guardados() {
 
   return (
     <SafeAreaView style={styles.tela} edges={['top']}>
-      <Text style={styles.cabecalho}>Guardados</Text>
+      <Cabecalho titulo="Guardados" />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         style={{ flexGrow: 0, flexShrink: 0 }}
         contentContainerStyle={styles.filtros}
       >
-        <Chip rotulo={`Tudo (${pendentes.length})`} ativo={filtro === 'todos'} onPress={() => setFiltro('todos')} />
+        <Chip rotulo="Tudo" contagem={pendentes.length} ativo={filtro === 'todos'} onPress={() => setFiltro('todos')} />
         {ORDEM.map((t) => (
           <Chip
             key={t}
-            rotulo={`${PLURAL[t]} (${pendentes.filter((i) => i.tipo === t).length})`}
+            rotulo={PLURAL[t]}
+            contagem={pendentes.filter((i) => i.tipo === t).length}
             ativo={filtro === t}
             cor={corTipo[t]}
             onPress={() => setFiltro(t)}
           />
         ))}
       </ScrollView>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 8 }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32 }}>
         {secoes.length === 0 && (
           <Text style={styles.vazio}>
-            {pendentes.length === 0 ? 'Nada pendente. Que paz! 🌵' : 'Nada aqui nesse filtro.'}
+            {pendentes.length === 0 ? 'Nada pendente. Que paz!' : 'Nada aqui nesse filtro.'}
           </Text>
         )}
         {secoes.map((s) => (
-          <View key={s.tipo} style={{ gap: 8 }}>
-            <Text style={[styles.secao, { color: corTipo[s.tipo] }]}>{rotuloTipo(s.tipo)}</Text>
-            {s.itens.map((i) => (
-              <ItemLinha key={i.id} item={i} />
-            ))}
+          <View key={s.tipo}>
+            <Rotulo estilo={{ marginTop: 16 }}>{PLURAL[s.tipo]}</Rotulo>
+            <Grupo>
+              {s.itens.map((i) => (
+                <ItemLinha key={i.id} item={i} />
+              ))}
+            </Grupo>
           </View>
         ))}
         {resolvidos.length > 0 && (
-          <Pressable onPress={() => setVerResolvidos((v) => !v)} style={{ marginTop: 16 }}>
-            <Text style={styles.resolvidos}>
-              {verResolvidos ? '▾' : '▸'} Resolvidos ({resolvidos.length})
-            </Text>
+          <Pressable onPress={() => setVerResolvidos((v) => !v)} style={styles.resolvidos}>
+            <Icone nome="chevron" tamanho={16} cor={cores.texto2} girar={verResolvidos ? 90 : 0} />
+            <Text style={texto.secao}>Resolvidos · {resolvidos.length}</Text>
           </Pressable>
         )}
-        {verResolvidos && resolvidos.map((i) => <ItemLinha key={i.id} item={i} />)}
-        <Text style={styles.ajuda}>Toque para marcar como resolvido · ✏️ para corrigir</Text>
+        {verResolvidos && (
+          <Grupo>
+            {resolvidos.map((i) => (
+              <ItemLinha key={i.id} item={i} />
+            ))}
+          </Grupo>
+        )}
+        <Text style={styles.ajuda}>Toque no círculo para resolver e no item para corrigir.</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -78,10 +86,8 @@ export default function Guardados() {
 
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  cabecalho: { fontSize: 28, fontWeight: '800', color: cores.texto, paddingHorizontal: 16, paddingTop: 12 },
-  filtros: { gap: 8, paddingHorizontal: 16, paddingVertical: 12, alignItems: 'center' },
-  vazio: { color: cores.texto2, fontSize: 16, padding: 24, textAlign: 'center', lineHeight: 23 },
-  secao: { fontSize: 13, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 1, marginTop: 12 },
-  resolvidos: { color: cores.texto2, fontWeight: '700', fontSize: 15 },
-  ajuda: { color: cores.texto2, fontSize: 12, textAlign: 'center', marginTop: 20 },
+  filtros: { gap: 8, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 4, alignItems: 'center' },
+  vazio: { ...texto.apoio, fontSize: 15, padding: 32, textAlign: 'center' },
+  resolvidos: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 24, marginBottom: 8, paddingHorizontal: 4 },
+  ajuda: { fontSize: 12, color: cores.texto3, textAlign: 'center', marginTop: 24, fontFamily: fontes.regular },
 });

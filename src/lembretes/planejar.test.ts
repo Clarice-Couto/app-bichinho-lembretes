@@ -65,7 +65,7 @@ describe('avisos de rotina', () => {
 describe('mensagem de cobrança no WhatsApp', () => {
   test('tira o nome e o "ficou de"', () => {
     expect(mensagemCobranca('Pedro', 'O Pedro ficou de me mandar as fotos')).toBe(
-      'Oi, Pedro! Tudo bem? Passando só pra lembrar: mandar as fotos 🙏',
+      'Oi, Pedro! Tudo bem? Passando só pra lembrar: mandar as fotos.',
     );
   });
 });

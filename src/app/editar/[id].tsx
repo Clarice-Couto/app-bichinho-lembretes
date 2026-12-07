@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { descreverQuando, entender, type Direcao, type Tipo } from '../../cerebro/entender';
-import { Botao, Chip, Rotulo } from '../../componentes/ui';
+import { Icone } from '../../componentes/Icone';
+import { Botao, Chip, Rotulo, estiloCampo } from '../../componentes/ui';
 import { useGuardados, type Guardado } from '../../estado/guardados';
 import { rotuloTipo } from '../../personalidade/falas';
-import { corTipo, cores } from '../../tema';
+import { corTipo, cores, fontes, texto } from '../../tema';
 
 const TIPOS: Tipo[] = ['tarefa', 'cobranca', 'compra', 'ideia'];
 
@@ -106,7 +107,10 @@ function Formulario({ item }: { item: Guardado }) {
         )}
 
         <Rotulo>Quando</Rotulo>
-        <Text style={styles.quando}>{quando ? `⏰ ${descreverQuando(quando, temHora, new Date(agora))}` : 'Sem data'}</Text>
+        <View style={styles.quando}>
+          <Icone nome="relogio" tamanho={18} cor={quando ? cores.verdeEscuro : cores.texto3} />
+          <Text style={styles.quandoTexto}>{quando ? descreverQuando(quando, temHora, new Date(agora)) : 'Sem data'}</Text>
+        </View>
         <View style={styles.chips}>
           <Chip
             rotulo="Sem data"
@@ -138,12 +142,13 @@ function Formulario({ item }: { item: Guardado }) {
         />
         {!!erroData && <Text style={styles.erro}>{erroData}</Text>}
 
-        <View style={{ gap: 10, marginTop: 28 }}>
+        <View style={{ gap: 10, marginTop: 32 }}>
           <Botao rotulo="Salvar" onPress={salvar} />
           <Botao rotulo="Cancelar" tipo="secundario" onPress={() => router.back()} />
           <Botao
-            rotulo={confirmarApagar ? 'Toque de novo para apagar' : 'Apagar'}
-            tipo={confirmarApagar ? 'perigo' : 'secundario'}
+            rotulo={confirmarApagar ? 'Toque de novo para apagar' : 'Apagar item'}
+            tipo={confirmarApagar ? 'perigo' : 'texto'}
+            estilo={!confirmarApagar && { alignSelf: 'center' }}
             onPress={() => {
               if (confirmarApagar) {
                 apagar(item.id);
@@ -178,19 +183,11 @@ export default function Editar() {
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
   conteudo: { padding: 20, paddingBottom: 40 },
-  cabecalho: { fontSize: 28, fontWeight: '800', color: cores.texto },
-  original: { color: cores.texto2, fontSize: 15, marginTop: 6, fontStyle: 'italic' },
-  campo: {
-    backgroundColor: cores.cartao,
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 16,
-    color: cores.texto,
-    borderWidth: 1,
-    borderColor: cores.borda,
-  },
+  cabecalho: { ...texto.titulo },
+  original: { ...texto.apoio, marginTop: 4, fontFamily: fontes.regular },
+  campo: { ...estiloCampo },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  quando: { fontSize: 16, color: cores.texto, fontWeight: '600', marginBottom: 10 },
-  erro: { color: '#C2413B', marginTop: 6, fontSize: 14 },
+  quando: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12, paddingHorizontal: 4 },
+  quandoTexto: { fontSize: 16, color: cores.texto, fontFamily: fontes.semi },
+  erro: { ...texto.apoio, color: cores.perigo, marginTop: 6 },
 });

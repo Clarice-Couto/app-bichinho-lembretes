@@ -1,72 +1,81 @@
 import { router } from 'expo-router';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { descreverQuando } from '../cerebro/entender';
 import { useGuardados, type Guardado } from '../estado/guardados';
-import { cores } from '../tema';
+import { corTipo, cores, fontes } from '../tema';
+import { Icone } from './Icone';
 
-/** Uma linha de item: toque para resolver, segure (ou toque no lápis) para corrigir */
-export function ItemLinha({ item, extra }: { item: Guardado; extra?: React.ReactNode }) {
+/** Uma linha de item: toque no círculo para resolver, toque no texto para corrigir */
+export function ItemLinha({ item, extra }: { item: Guardado; extra?: ReactNode }) {
   const { resolver, desfazer, agora } = useGuardados();
   const feito = !!item.resolvidoEm;
-  const atrasado = !feito && item.tipo !== 'ideia' && item.quando && item.quando.getTime() < agora;
-  const detalhes = [
-    item.pessoa && `👤 ${item.pessoa}${item.direcao === 'me_devem' ? ' te deve' : ''}`,
-    item.quando && `${atrasado ? '⚠️' : '⏰'} ${descreverQuando(item.quando, item.temHora, new Date(agora))}`,
-  ].filter(Boolean);
+  const atrasado = !feito && item.tipo !== 'ideia' && !!item.quando && item.quando.getTime() < agora;
+  const corMeta = atrasado ? cores.perigo : cores.texto2;
   return (
-    <View style={styles.item}>
-      <Pressable
-        onPress={() => (feito ? desfazer(item.id) : resolver(item.id))}
-        onLongPress={() => router.push(`/editar/${item.id}`)}
-        style={({ pressed }) => [styles.linha, pressed && { opacity: 0.7 }]}
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: feito }}
-        accessibilityHint="Toque para marcar como resolvido. Segure para corrigir."
-      >
-        <View style={[styles.check, feito && { backgroundColor: cores.verde, borderColor: cores.verde }]}>
-          {feito && <Text style={styles.checkMarca}>✓</Text>}
-        </View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={[styles.titulo, feito && styles.feito]}>{item.titulo}</Text>
-          {detalhes.length > 0 && (
-            <Text style={[styles.detalhe, atrasado && { color: '#C2413B' }]}>{detalhes.join('   ')}</Text>
-          )}
-        </View>
+    <View>
+      <View style={styles.linha}>
+        <Pressable
+          onPress={() => (feito ? desfazer(item.id) : resolver(item.id))}
+          hitSlop={10}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: feito }}
+          accessibilityLabel={feito ? 'Marcar como pendente' : 'Marcar como resolvido'}
+          style={[styles.check, { borderColor: feito ? cores.verde : corTipo[item.tipo] }, feito && { backgroundColor: cores.verde }]}
+        >
+          {feito && <Icone nome="check" tamanho={14} cor="#fff" traco={2.5} />}
+        </Pressable>
         <Pressable
           onPress={() => router.push(`/editar/${item.id}`)}
-          hitSlop={10}
-          accessibilityLabel="Corrigir"
-          style={styles.lapis}
+          style={({ pressed }) => [styles.corpo, pressed && { opacity: 0.6 }]}
+          accessibilityHint="Abre para corrigir"
         >
-          <Text style={{ fontSize: 16 }}>✏️</Text>
+          <Text style={[styles.titulo, feito && styles.feito]} numberOfLines={2}>
+            {item.titulo}
+          </Text>
+          {(item.pessoa || item.quando) && (
+            <View style={styles.meta}>
+              {item.quando && (
+                <View style={styles.metaItem}>
+                  <Icone nome={atrasado ? 'alerta' : 'relogio'} tamanho={14} cor={corMeta} traco={2} />
+                  <Text style={[styles.metaTexto, { color: corMeta }]}>
+                    {descreverQuando(item.quando, item.temHora, new Date(agora))}
+                  </Text>
+                </View>
+              )}
+              {item.pessoa && (
+                <View style={styles.metaItem}>
+                  <Icone nome="pessoa" tamanho={14} cor={cores.texto2} traco={2} />
+                  <Text style={styles.metaTexto}>
+                    {item.pessoa}
+                    {item.direcao === 'me_devem' ? ' te deve' : ''}
+                  </Text>
+                </View>
+              )}
+            </View>
+          )}
         </Pressable>
-      </Pressable>
+        <Icone nome="chevron" tamanho={16} cor={cores.texto3} />
+      </View>
       {extra}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  item: {
-    backgroundColor: cores.cartao,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: cores.borda,
-    overflow: 'hidden',
-  },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
+  linha: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13, paddingLeft: 16, paddingRight: 12 },
   check: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: cores.borda,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkMarca: { color: '#fff', fontWeight: '900', fontSize: 14 },
-  titulo: { fontSize: 16, color: cores.texto, fontWeight: '600' },
-  feito: { textDecorationLine: 'line-through', color: cores.texto2 },
-  detalhe: { fontSize: 13, color: cores.texto2 },
-  lapis: { padding: 4, opacity: 0.6 },
+  corpo: { flex: 1, gap: 4 },
+  titulo: { fontSize: 16, lineHeight: 21, color: cores.texto, fontFamily: fontes.medio },
+  feito: { textDecorationLine: 'line-through', color: cores.texto3 },
+  meta: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 2 },
+  metaItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  metaTexto: { fontSize: 13, color: cores.texto2, fontFamily: fontes.regular },
 });

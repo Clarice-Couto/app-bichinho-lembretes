@@ -1,10 +1,10 @@
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ItemLinha } from '../../componentes/ItemLinha';
-import { Botao } from '../../componentes/ui';
+import { Botao, Cabecalho, Grupo } from '../../componentes/ui';
 import { useGuardados, type Guardado } from '../../estado/guardados';
 import { mensagemCobranca } from '../../personalidade/falas';
-import { cores } from '../../tema';
+import { cores, fontes, texto } from '../../tema';
 
 async function cobrarNoWhatsApp(item: Guardado) {
   const texto = encodeURIComponent(mensagemCobranca(item.pessoa!, item.titulo));
@@ -22,12 +22,12 @@ export default function Pessoas() {
 
   return (
     <SafeAreaView style={styles.tela} edges={['top']}>
-      <Text style={styles.cabecalho}>Pessoas</Text>
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 18 }}>
+      <Cabecalho titulo="Pessoas" sub="Quem te pediu algo e quem ficou de te dar retorno" />
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 24, paddingBottom: 32 }}>
         {nomes.length === 0 && (
           <Text style={styles.vazio}>
             Quando tu me contar algo tipo “a Maria me pediu o relatório” ou “o Pedro ficou de me mandar as fotos”, a
-            pessoa aparece aqui 👥
+            pessoa aparece aqui.
           </Text>
         )}
         {nomes.map((nome) => {
@@ -45,25 +45,29 @@ export default function Pessoas() {
               {euDevo.length > 0 && (
                 <>
                   <Text style={styles.sub}>Tu deve pra {nome}</Text>
-                  {euDevo.map((i) => (
-                    <ItemLinha key={i.id} item={i} />
-                  ))}
+                  <Grupo>
+                    {euDevo.map((i) => (
+                      <ItemLinha key={i.id} item={i} />
+                    ))}
+                  </Grupo>
                 </>
               )}
               {meDevem.length > 0 && (
                 <>
                   <Text style={styles.sub}>{nome} te deve</Text>
-                  {meDevem.map((i) => (
-                    <ItemLinha
-                      key={i.id}
-                      item={i}
-                      extra={
-                        <View style={{ paddingHorizontal: 14, paddingBottom: 14 }}>
-                          <Botao rotulo="💬 Cobrar no WhatsApp" tipo="secundario" onPress={() => cobrarNoWhatsApp(i)} />
-                        </View>
-                      }
-                    />
-                  ))}
+                  <Grupo>
+                    {meDevem.map((i) => (
+                      <ItemLinha
+                        key={i.id}
+                        item={i}
+                        extra={
+                          <View style={{ paddingLeft: 52, paddingBottom: 6, marginTop: -6 }}>
+                            <Botao rotulo="Cobrar no WhatsApp" icone="mensagem" tipo="texto" onPress={() => cobrarNoWhatsApp(i)} />
+                          </View>
+                        }
+                      />
+                    ))}
+                  </Grupo>
                 </>
               )}
             </View>
@@ -76,19 +80,18 @@ export default function Pessoas() {
 
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  cabecalho: { fontSize: 28, fontWeight: '800', color: cores.texto, paddingHorizontal: 16, paddingTop: 12 },
-  vazio: { color: cores.texto2, fontSize: 16, padding: 16, textAlign: 'center', lineHeight: 23 },
+  vazio: { ...texto.apoio, fontSize: 15, padding: 24, textAlign: 'center' },
   pessoa: { gap: 8 },
-  topo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  topo: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 },
   avatar: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: cores.terracota,
+    backgroundColor: cores.verdeSuave,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarLetra: { color: '#fff', fontWeight: '800', fontSize: 16 },
-  nome: { fontSize: 20, fontWeight: '800', color: cores.texto },
-  sub: { color: cores.texto2, fontWeight: '700', fontSize: 13, marginTop: 4 },
+  avatarLetra: { color: cores.verdeEscuro, fontFamily: fontes.semi, fontSize: 15 },
+  nome: { ...texto.subtitulo },
+  sub: { ...texto.secao, marginTop: 4, paddingHorizontal: 4 },
 });

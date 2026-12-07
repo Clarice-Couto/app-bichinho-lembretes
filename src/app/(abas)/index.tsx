@@ -13,12 +13,13 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { descreverQuando } from '../../cerebro/entender';
+import { Icone } from '../../componentes/Icone';
 import { ItemLinha } from '../../componentes/ItemLinha';
 import { Mandacaru } from '../../componentes/Mandacaru';
-import { Botao, Rotulo } from '../../componentes/ui';
+import { Botao, Grupo, Rotulo, estiloCampo } from '../../componentes/ui';
 import { useGuardados, type Guardado } from '../../estado/guardados';
 import { confirmacao, contador, rotuloTipo, saudacao } from '../../personalidade/falas';
-import { corTipo, cores } from '../../tema';
+import { corTipo, cores, fontes, texto } from '../../tema';
 import { useVoz } from '../../voz/useVoz';
 
 export default function Casa() {
@@ -65,7 +66,7 @@ export default function Casa() {
   if (!ajustes.boasVindasVisto) return <Redirect href="/boas-vindas" />;
 
   const fala = voz.ouvindo
-    ? voz.parcial || 'Tô ouvindo… pode falar 👂'
+    ? voz.parcial || 'Tô ouvindo… pode falar.'
     : voz.erro
       ? `Oxe, não consegui te ouvir (${voz.erro}). Tenta de novo ou digita.`
       : ultimo
@@ -82,11 +83,9 @@ export default function Casa() {
     <SafeAreaView style={styles.tela} edges={['top']}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.conteudo} keyboardShouldPersistTaps="handled">
-          <Pressable onPress={() => router.navigate('/guardados')}>
-            <Text style={styles.contador}>
-              {ajustes.nome ? `Oi, ${ajustes.nome} · ` : ''}
-              {contador(pendentes.length)}
-            </Text>
+          <Pressable onPress={() => router.navigate('/guardados')} style={styles.topo}>
+            <Text style={texto.subtitulo}>{ajustes.nome ? `Oi, ${ajustes.nome}` : 'Oi!'}</Text>
+            <Text style={texto.apoio}>{contador(pendentes.length)}</Text>
           </Pressable>
 
           <View style={styles.balao}>
@@ -100,31 +99,45 @@ export default function Casa() {
             accessibilityLabel={voz.ouvindo ? 'Parar de ouvir' : 'Falar com o Mandacaru'}
           >
             <Mandacaru humor={ultimo && !voz.ouvindo ? 'feliz' : humor} tamanho={ultimo ? 150 : 200} />
-            <Text style={styles.toque}>{voz.ouvindo ? 'toque para parar' : 'toque em mim para falar'}</Text>
+            <Text style={styles.toque}>{voz.ouvindo ? 'Toque para parar' : 'Toque no Mandacaru para falar'}</Text>
           </Pressable>
 
           {dica && (
-            <Text style={styles.dica}>
-              Toca no 🎤 do teclado e fala comigo. A voz direto no app chega na versão instalada.
-            </Text>
+            <View style={styles.dica}>
+              <Icone nome="microfone" tamanho={18} cor={cores.verdeEscuro} />
+              <Text style={styles.dicaTexto}>
+                Use o microfone do teclado e fale comigo. A voz direto no app chega na versão instalada.
+              </Text>
+            </View>
           )}
 
           {ultimo && (
             <View style={styles.entendido}>
-              <Text style={styles.entendidoRotulo}>Entendi assim:</Text>
-              <Text style={[styles.etiqueta, { backgroundColor: corTipo[ultimo.tipo] }]}>{rotuloTipo(ultimo.tipo)}</Text>
+              <View style={styles.entendidoTopo}>
+                <Text style={texto.secao}>Entendi assim</Text>
+                <View style={styles.etiqueta}>
+                  <View style={[styles.ponto, { backgroundColor: corTipo[ultimo.tipo] }]} />
+                  <Text style={styles.etiquetaTexto}>{rotuloTipo(ultimo.tipo)}</Text>
+                </View>
+              </View>
               <Text style={styles.titulo}>{ultimo.titulo}</Text>
               {ultimo.pessoa && (
-                <Text style={styles.detalhe}>
-                  👤 {ultimo.pessoa}
-                  {ultimo.tipo === 'cobranca' ? (ultimo.direcao === 'me_devem' ? ' te deve' : ' (tu deve)') : ''}
-                </Text>
+                <View style={styles.detalhe}>
+                  <Icone nome="pessoa" tamanho={16} cor={cores.texto2} />
+                  <Text style={texto.apoio}>
+                    {ultimo.pessoa}
+                    {ultimo.tipo === 'cobranca' ? (ultimo.direcao === 'me_devem' ? ' te deve' : ' (tu deve)') : ''}
+                  </Text>
+                </View>
               )}
               {ultimo.quando && (
-                <Text style={styles.detalhe}>⏰ {descreverQuando(ultimo.quando, ultimo.temHora, new Date(agora))}</Text>
+                <View style={styles.detalhe}>
+                  <Icone nome="relogio" tamanho={16} cor={cores.texto2} />
+                  <Text style={texto.apoio}>{descreverQuando(ultimo.quando, ultimo.temHora, new Date(agora))}</Text>
+                </View>
               )}
               <View style={styles.acoes}>
-                <Botao rotulo="Tá certo ✓" onPress={() => setUltimoId(undefined)} estilo={{ flex: 1 }} />
+                <Botao rotulo="Tá certo" icone="check" onPress={() => setUltimoId(undefined)} estilo={{ flex: 1 }} />
                 <Botao
                   rotulo="Corrigir"
                   tipo="secundario"
@@ -138,17 +151,21 @@ export default function Casa() {
           {!ultimo && proximos.length > 0 && (
             <View style={styles.lista}>
               <Rotulo>Próximos</Rotulo>
-              {proximos.map((i) => (
-                <ItemLinha key={i.id} item={i} />
-              ))}
+              <Grupo>
+                {proximos.map((i) => (
+                  <ItemLinha key={i.id} item={i} />
+                ))}
+              </Grupo>
             </View>
           )}
           {!ultimo && semData.length > 0 && (
             <View style={styles.lista}>
               <Rotulo>Sem data</Rotulo>
-              {semData.map((i) => (
-                <ItemLinha key={i.id} item={i} />
-              ))}
+              <Grupo>
+                {semData.map((i) => (
+                  <ItemLinha key={i.id} item={i} />
+                ))}
+              </Grupo>
             </View>
           )}
         </ScrollView>
@@ -159,7 +176,7 @@ export default function Casa() {
             style={styles.campo}
             value={frase}
             onChangeText={setFrase}
-            placeholder="Me conta o que tu não quer esquecer…"
+            placeholder="O que tu não quer esquecer?"
             placeholderTextColor={cores.texto2}
             onSubmitEditing={() => enviar(frase)}
             returnKeyType="send"
@@ -167,10 +184,10 @@ export default function Casa() {
           {frase.trim() ? (
             <Pressable
               onPress={() => enviar(frase)}
-              style={({ pressed }) => [styles.botao, pressed && { opacity: 0.7 }]}
+              style={({ pressed }) => [styles.mic, pressed && { opacity: 0.7 }]}
               accessibilityLabel="Guardar"
             >
-              <Text style={styles.botaoTexto}>Guardar</Text>
+              <Icone nome="enviar" tamanho={22} cor="#fff" traco={2.25} />
             </Pressable>
           ) : (
             <Pressable
@@ -178,7 +195,7 @@ export default function Casa() {
               style={({ pressed }) => [styles.mic, voz.ouvindo && styles.micAtivo, pressed && { opacity: 0.7 }]}
               accessibilityLabel="Falar"
             >
-              <Text style={{ fontSize: 22 }}>{voz.ouvindo ? '⏹️' : '🎤'}</Text>
+              <Icone nome={voz.ouvindo ? 'parar' : 'microfone'} tamanho={22} cor="#fff" traco={2} />
             </Pressable>
           )}
         </View>
@@ -189,96 +206,87 @@ export default function Casa() {
 
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  conteudo: { alignItems: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24 },
-  contador: { color: cores.texto2, fontSize: 14, marginBottom: 16 },
+  conteudo: { alignItems: 'center', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 28 },
+  topo: { alignSelf: 'stretch', gap: 2, marginBottom: 20 },
   balao: {
     backgroundColor: cores.cartao,
-    borderRadius: 20,
+    borderRadius: 18,
     paddingVertical: 14,
     paddingHorizontal: 18,
-    maxWidth: 330,
-    borderWidth: 1,
+    maxWidth: 320,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: cores.borda,
+    shadowColor: '#000',
+    shadowOpacity: 0.04,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
   },
   pontaBalao: {
-    width: 16,
-    height: 16,
+    width: 14,
+    height: 14,
     backgroundColor: cores.cartao,
-    borderRightWidth: 1,
-    borderBottomWidth: 1,
+    borderRightWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: cores.borda,
     transform: [{ rotate: '45deg' }],
-    marginTop: -9,
+    marginTop: -8,
     marginBottom: 2,
   },
-  fala: { fontSize: 18, color: cores.texto, textAlign: 'center', lineHeight: 25 },
-  toque: { textAlign: 'center', color: cores.texto2, fontSize: 12, marginTop: 2 },
+  fala: { fontSize: 17, color: cores.texto, textAlign: 'center', lineHeight: 24, fontFamily: fontes.regular },
+  toque: { ...texto.pequeno, textAlign: 'center', marginTop: 4, color: cores.texto3 },
   dica: {
-    marginTop: 10,
-    color: cores.verdeEscuro,
-    backgroundColor: '#E7F2E3',
+    marginTop: 12,
+    flexDirection: 'row',
+    gap: 10,
+    alignItems: 'center',
+    backgroundColor: cores.verdeSuave,
     padding: 12,
     borderRadius: 12,
-    textAlign: 'center',
-    fontSize: 14,
+    alignSelf: 'stretch',
   },
+  dicaTexto: { flex: 1, color: cores.verdeEscuro, fontSize: 14, lineHeight: 20, fontFamily: fontes.regular },
   entendido: {
-    marginTop: 14,
+    marginTop: 16,
     alignSelf: 'stretch',
     backgroundColor: cores.cartao,
     borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: cores.borda,
-    gap: 6,
-  },
-  entendidoRotulo: { color: cores.texto2, fontSize: 13, fontWeight: '600' },
-  etiqueta: {
-    alignSelf: 'flex-start',
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '700',
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 999,
-    overflow: 'hidden',
-  },
-  titulo: { fontSize: 17, fontWeight: '600', color: cores.texto },
-  detalhe: { fontSize: 15, color: cores.texto2 },
-  acoes: { flexDirection: 'row', gap: 10, marginTop: 8 },
-  lista: { alignSelf: 'stretch', gap: 8 },
-  barra: {
-    flexDirection: 'row',
     gap: 8,
-    padding: 12,
-    borderTopWidth: 1,
-    borderTopColor: cores.borda,
+  },
+  entendidoTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  etiqueta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
     backgroundColor: cores.fundo,
   },
-  campo: {
-    flex: 1,
-    minWidth: 0,
+  ponto: { width: 7, height: 7, borderRadius: 4 },
+  etiquetaTexto: { fontSize: 13, fontFamily: fontes.medio, color: cores.texto },
+  titulo: { fontSize: 18, lineHeight: 24, fontFamily: fontes.semi, color: cores.texto, letterSpacing: -0.2 },
+  detalhe: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  acoes: { flexDirection: 'row', gap: 10, marginTop: 8 },
+  lista: { alignSelf: 'stretch' },
+  barra: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: cores.borda,
     backgroundColor: cores.cartao,
-    borderRadius: 999,
-    paddingHorizontal: 18,
-    paddingVertical: 12,
-    fontSize: 16,
-    color: cores.texto,
-    borderWidth: 1,
-    borderColor: cores.borda,
   },
-  botao: {
-    flexShrink: 0,
-    backgroundColor: cores.verdeEscuro,
-    borderRadius: 999,
-    paddingHorizontal: 18,
-    justifyContent: 'center',
-  },
-  botaoTexto: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  campo: { ...estiloCampo, flex: 1, minWidth: 0, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 11, backgroundColor: cores.fundo },
   mic: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    flexShrink: 0,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: cores.verdeEscuro,
     alignItems: 'center',
     justifyContent: 'center',

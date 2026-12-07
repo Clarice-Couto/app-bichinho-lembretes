@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Botao, Cartao, Chip, Rotulo } from '../../componentes/ui';
+import { Icone, type NomeIcone } from '../../componentes/Icone';
+import { Botao, Cabecalho, Chip, Grupo, Rotulo, estiloCampo } from '../../componentes/ui';
 import { useGuardados } from '../../estado/guardados';
 import { avisoDeTeste, pedirPermissao } from '../../lembretes/notificacoes';
-import { cores } from '../../tema';
+import { cores, fontes, texto } from '../../tema';
 import { vozDisponivel } from '../../voz/useVoz';
 
 const HORAS = [18, 19, 20, 21, 22];
@@ -16,7 +17,16 @@ function Linha({ titulo, sub, valor, mudar }: { titulo: string; sub?: string; va
         <Text style={styles.linhaTitulo}>{titulo}</Text>
         {sub && <Text style={styles.linhaSub}>{sub}</Text>}
       </View>
-      <Switch value={valor} onValueChange={mudar} trackColor={{ true: cores.verde, false: cores.borda }} thumbColor="#fff" />
+      <Switch value={valor} onValueChange={mudar} trackColor={{ true: cores.verde, false: cores.borda }} thumbColor="#fff" {...({ activeThumbColor: '#fff' } as object)} />
+    </View>
+  );
+}
+
+function Info({ icone, texto: t }: { icone: NomeIcone; texto: string }) {
+  return (
+    <View style={[styles.linha, { alignItems: 'flex-start' }]}>
+      <Icone nome={icone} tamanho={20} cor={cores.texto2} />
+      <Text style={[texto.apoio, { flex: 1 }]}>{t}</Text>
     </View>
   );
 }
@@ -39,9 +49,9 @@ export default function Ajustes() {
 
   return (
     <SafeAreaView style={styles.tela} edges={['top']}>
-      <Text style={styles.cabecalho}>Ajustes</Text>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: 40 }}>
-        <Rotulo>Teu nome</Rotulo>
+      <Cabecalho titulo="Ajustes" />
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 40 }}>
+        <Rotulo estilo={{ marginTop: 12 }}>Teu nome</Rotulo>
         <TextInput
           style={styles.campo}
           value={ajustes.nome}
@@ -51,7 +61,7 @@ export default function Ajustes() {
         />
 
         <Rotulo>Avisos</Rotulo>
-        <Cartao estilo={{ gap: 14 }}>
+        <Grupo>
           <Linha
             titulo="Mandacaru pode me avisar"
             sub="Na hora marcada e, nas cobranças, na véspera às 19h"
@@ -65,9 +75,12 @@ export default function Ajustes() {
           />
           {ajustes.resumoLigado && (
             <View style={styles.horas}>
-              {HORAS.map((h) => (
-                <Chip key={h} rotulo={`${h}h`} ativo={ajustes.horaResumo === h} onPress={() => mudarAjustes({ horaResumo: h })} />
-              ))}
+              <Text style={texto.apoio}>Horário</Text>
+              <View style={styles.horasChips}>
+                {HORAS.map((h) => (
+                  <Chip key={h} rotulo={`${h}h`} ativo={ajustes.horaResumo === h} onPress={() => mudarAjustes({ horaResumo: h })} />
+                ))}
+              </View>
             </View>
           )}
           <Linha
@@ -77,32 +90,38 @@ export default function Ajustes() {
             mudar={(v) => mudarAjustes({ ideiasDomingo: v })}
           />
           {ajustes.notificacoesLigadas && (
-            <Botao
-              rotulo="Testar um aviso (chega em 5s)"
-              tipo="secundario"
-              onPress={() => {
-                avisoDeTeste('🌵 Oxe, funcionou!', `${ajustes.nome ? ajustes.nome + ', é' : 'É'} assim que eu vou te lembrar das coisas, visse?`);
-                setAviso('Aviso agendado. Pode sair do app que ele chega 😉');
-              }}
-            />
+            <View style={styles.linha}>
+              <Botao
+                rotulo="Testar um aviso"
+                icone="sino"
+                tipo="texto"
+                onPress={() => {
+                  avisoDeTeste('Oxe, funcionou!', `${ajustes.nome ? ajustes.nome + ', é' : 'É'} assim que eu vou te lembrar das coisas, visse?`);
+                  setAviso('Aviso agendado para daqui a 5 segundos. Pode sair do app.');
+                }}
+              />
+            </View>
           )}
-          {!!aviso && <Text style={styles.aviso}>{aviso}</Text>}
-        </Cartao>
+        </Grupo>
+        {!!aviso && <Text style={styles.aviso}>{aviso}</Text>}
 
         <Rotulo>Voz</Rotulo>
-        <Cartao>
-          <Text style={styles.linhaSub}>
-            {vozDisponivel
-              ? 'Toque no Mandacaru ou no 🎤 e fale. O reconhecimento é feito pelo próprio celular.'
-              : 'Nesta versão de teste, use o 🎤 do teclado para falar. A voz direto no app funciona na versão instalada.'}
-          </Text>
-        </Cartao>
+        <Grupo>
+          <Info
+            icone="microfone"
+            texto={
+              vozDisponivel
+                ? 'Toque no Mandacaru ou no microfone e fale. O reconhecimento é feito pelo próprio celular.'
+                : 'Nesta versão de teste, use o microfone do teclado para falar. A voz direto no app funciona na versão instalada.'
+            }
+          />
+        </Grupo>
 
         <Rotulo>Privacidade</Rotulo>
-        <Cartao estilo={{ gap: 12 }}>
-          <Text style={styles.linhaSub}>
-            Tudo o que tu me conta fica só neste celular. Sem conta, sem servidor, sem ninguém lendo. 🔒
-          </Text>
+        <Grupo>
+          <Info icone="cadeado" texto="Tudo o que tu me conta fica só neste celular. Sem conta, sem servidor, sem ninguém lendo." />
+        </Grupo>
+        <View style={{ marginTop: 12 }}>
           <Botao
             rotulo={confirmarApagar ? `Toque de novo para apagar ${itens.length} itens` : 'Apagar tudo que guardei'}
             tipo={confirmarApagar ? 'perigo' : 'secundario'}
@@ -114,9 +133,9 @@ export default function Ajustes() {
               } else setConfirmarApagar(true);
             }}
           />
-        </Cartao>
+        </View>
 
-        <Text style={styles.versao}>Mandacaru · versão 1 · feito com 💚 em Pernambuco</Text>
+        <Text style={styles.versao}>Mandacaru · versão 1.0 · feito em Pernambuco</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -124,21 +143,12 @@ export default function Ajustes() {
 
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  cabecalho: { fontSize: 28, fontWeight: '800', color: cores.texto, paddingHorizontal: 16, paddingTop: 12 },
-  campo: {
-    backgroundColor: cores.cartao,
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 16,
-    color: cores.texto,
-    borderWidth: 1,
-    borderColor: cores.borda,
-  },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  linhaTitulo: { fontSize: 16, fontWeight: '600', color: cores.texto },
-  linhaSub: { fontSize: 14, color: cores.texto2, lineHeight: 20 },
-  horas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  aviso: { color: cores.verdeEscuro, fontSize: 14 },
-  versao: { color: cores.texto2, fontSize: 12, textAlign: 'center', marginTop: 28 },
+  campo: { ...estiloCampo },
+  linha: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 13, minHeight: 52 },
+  linhaTitulo: { fontSize: 16, fontFamily: fontes.medio, color: cores.texto },
+  linhaSub: { ...texto.apoio, fontSize: 13, lineHeight: 18, marginTop: 2 },
+  horas: { paddingHorizontal: 16, paddingVertical: 12, gap: 10 },
+  horasChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  aviso: { ...texto.apoio, color: cores.verdeEscuro, marginTop: 8, paddingHorizontal: 4 },
+  versao: { ...texto.pequeno, color: cores.texto3, textAlign: 'center', marginTop: 32 },
 });

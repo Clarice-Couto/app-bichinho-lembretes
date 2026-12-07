@@ -41,7 +41,9 @@
           "microphonePermission": "O Mandacaru usa o microfone para ouvir o que tu não quer esquecer.",
           "speechRecognitionPermission": "O Mandacaru transforma tua fala em texto, no próprio celular."
         }
-      ]
+      ],
+      "expo-font",
+      "expo-splash-screen"
     ],
     "scheme": "mandacaru",
     "experiments": {
