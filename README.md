@@ -10,10 +10,10 @@ App de lembretes por voz com um bichinho que guarda tudo o que você fala e te c
 ## Status: semana 1
 
 - [x] Projeto Expo (iPhone + Android + web) com Expo Router
-- [x] Tela **Casa**: mandacaru provisório com 4 humores (neutro, feliz, emburrado, dramático) e campo "Me conta o que tu não quer esquecer"
+- [x] Tela **Casa**: mandacaru em pixel art com 4 humores (neutro, feliz, emburrado, dramático) e campo "Me conta o que tu não quer esquecer"
 - [x] Tela **Guardados**: separado por Cobrança, Tarefa, Compra e Ideia, com toque para resolver
-- [x] **Cérebro** (`src/cerebro/entender.ts`): entende quem, quando e tipo em português, sem internet, com 22 testes
-- [ ] Semana 2: salvar no celular (expo-sqlite) e arte final do personagem
+- [x] **Cérebro** (`src/cerebro/entender.ts`): entende quem, quando e tipo em português, sem internet, com testes
+- [ ] Semana 2: salvar no celular (expo-sqlite)
 - [ ] Semana 4: falar em vez de digitar (reconhecimento de voz do aparelho)
 - [ ] Semana 5: notificações e resumo do dia
 
@@ -32,7 +32,7 @@ npm run typecheck
 src/
   app/              telas (Expo Router)
   cerebro/          entende as frases (regras + testes)
-  componentes/      Mandacaru.tsx (personagem em SVG)
+  componentes/      Mandacaru.tsx + pixel/ (sprites em pixel art)
   estado/           guardados (em memória na semana 1)
   personalidade/    as falas do Mandacaru
 ```
