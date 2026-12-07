@@ -61,3 +61,58 @@ export function contador(pendentes: number): string {
   if (pendentes === 1) return '1 coisa guardada';
   return `${pendentes} coisas guardadas`;
 }
+
+// ---------- notificações ----------
+
+type ItemAviso = Pick<Entendimento, 'titulo' | 'tipo' | 'pessoa' | 'direcao'>;
+
+function semPontoFinal(t: string) {
+  return t.replace(/[.!]+$/, '');
+}
+
+export function avisoNaHora(item: ItemAviso, nome = ''): { titulo: string; corpo: string } {
+  const ei = nome ? `Ei, ${nome}! ` : 'Ei! ';
+  const t = semPontoFinal(item.titulo);
+  if (item.tipo === 'cobranca' && item.pessoa && item.direcao === 'me_devem') {
+    return { titulo: `🌵 ${item.pessoa} ficou de te dar retorno`, corpo: `${t}. Quer que eu te ajude a cobrar?` };
+  }
+  if (item.tipo === 'cobranca' && item.pessoa) {
+    return { titulo: `🌵 ${item.pessoa} tá esperando`, corpo: `${ei}${t}. Bora resolver, visse?` };
+  }
+  if (item.tipo === 'compra') {
+    return { titulo: '🛒 Lista de compras', corpo: `${t}. Não volta pra casa sem, hein!` };
+  }
+  return { titulo: '🌵 Chegou a hora', corpo: `${ei}${t}. Tô de olho 👀` };
+}
+
+export function avisoVespera(item: ItemAviso): { titulo: string; corpo: string } {
+  const t = semPontoFinal(item.titulo);
+  return item.pessoa
+    ? { titulo: `👀 Amanhã ${item.pessoa} vai te cobrar`, corpo: `${t}. Melhor adiantar hoje, né?` }
+    : { titulo: '👀 É amanhã, visse?', corpo: `${t}. Só lembrando pra não pegar tu de surpresa.` };
+}
+
+export function avisoResumo(pendentes: number, nome = ''): { titulo: string; corpo: string } {
+  const quem = nome ? `, ${nome}` : '';
+  return {
+    titulo: '🌵 Resumo do dia',
+    corpo:
+      pendentes === 1
+        ? `Tem 1 coisa guardada comigo${quem}. Resolve e eu floresço 🌸`
+        : `Tem ${pendentes} coisas guardadas comigo${quem}. Passa aqui antes de dormir?`,
+  };
+}
+
+export function avisoIdeias(quantas: number): { titulo: string; corpo: string } {
+  return {
+    titulo: '💡 Domingo é dia de ideia',
+    corpo: quantas === 1 ? 'Tu tem 1 ideia guardada comigo. Bora tirar do papel?' : `Tu tem ${quantas} ideias guardadas comigo. Bora tirar alguma do papel?`,
+  };
+}
+
+export function mensagemCobranca(pessoa: string, titulo: string): string {
+  const assunto = semPontoFinal(titulo)
+    .replace(new RegExp(`^(o|a)?\\s*${pessoa}\\s+(ficou de|me deve|vai me|tem que me|prometeu)\\s+`, 'i'), '')
+    .replace(/^me\s+/i, '');
+  return `Oi, ${pessoa}! Tudo bem? Passando só pra lembrar: ${assunto.charAt(0).toLowerCase() + assunto.slice(1)} 🙏`;
+}

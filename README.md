@@ -1,38 +1,43 @@
-# Mandacaru 🌵
+# 🌵 Mandacaru
 
-App de lembretes por voz com um bichinho que guarda tudo o que você fala e te cobra na hora certa, como uma amiga sincera nordestina.
+Um bichinho que guarda o que tu não quer esquecer. Tu fala (ou escreve) "a Maria me pediu o relatório pra sexta" e ele entende, guarda e te lembra na hora certa. Sem IA paga, sem conta, sem nuvem: tudo fica no teu celular.
 
-> "A Maria me pediu o relatório até sexta" → **Cobrança** · 👤 Maria · ⏰ sexta
-> Mandacaru: *"Anotei, visse? Coisa pra Maria, sexta. Não vou deixar tu esquecer."*
+## O que já faz (v1)
 
-**Princípios:** tudo fica no celular (sem conta, sem servidor), custo zero para rodar (sem IA paga) e personalidade acima de funcionalidade.
+- **Fala ou escreve**: toca no mandacaru e fala. Ele entende quando ("amanhã às 15h", "sexta", "dia 20", "daqui a 2 horas"), quem ("a Maria me pediu", "o Pedro ficou de me mandar") e o tipo (tarefa, cobrança, compra, ideia).
+- **"Entendi assim"**: depois de guardar, ele mostra o que entendeu e tu corrige com um toque.
+- **Lembretes no celular**: aviso na hora, aviso na véspera das cobranças, resumo da noite e ideias no domingo.
+- **Pessoas**: o que tu deve pra cada um e o que te devem, com botão de cobrar no WhatsApp.
+- **Humor**: o mandacaru fica feliz quando tu resolve, emburrado quando acumula e dramático quando atrasa.
+- **Privacidade**: os dados ficam só no aparelho (SQLite). Dá pra apagar tudo em Ajustes.
 
-## Status: semana 1
+## Testar no celular hoje (Expo Go, grátis)
 
-- [x] Projeto Expo (iPhone + Android + web) com Expo Router
-- [x] Tela **Casa**: mandacaru em pixel art com 4 humores (neutro, feliz, emburrado, dramático) e campo "Me conta o que tu não quer esquecer"
-- [x] Tela **Guardados**: separado por Cobrança, Tarefa, Compra e Ideia, com toque para resolver
-- [x] **Cérebro** (`src/cerebro/entender.ts`): entende quem, quando e tipo em português, sem internet, com testes
-- [ ] Semana 2: salvar no celular (expo-sqlite)
-- [ ] Semana 4: falar em vez de digitar (reconhecimento de voz do aparelho)
-- [ ] Semana 5: notificações e resumo do dia
+1. Instala o app **Expo Go** (Play Store ou App Store).
+2. No computador: `npm install` e depois `npx expo start`.
+3. Escaneia o QR code com o Expo Go (Android) ou com a câmera (iPhone).
 
-## Rodar
+No Expo Go o reconhecimento de voz próprio não roda; o app sugere usar o microfone do teclado, que funciona igual. Os lembretes funcionam.
 
-```bash
-npm install
-npx expo start      # abre no celular pelo app Expo Go (lê o QR code)
-npm test            # testes do cérebro
-npm run typecheck
-```
+## APK de verdade para Android (voz nativa)
+
+1. Cria uma conta grátis em expo.dev.
+2. `npx eas-cli login` e depois `npx eas-cli build -p android --profile preview`.
+3. No fim sai um link para baixar o `.apk` e instalar (e mandar pra amigas testarem).
+
+No iPhone, um app instalável precisa da conta de desenvolvedora da Apple (US$ 99/ano). Até lá, o Expo Go resolve.
+
+## Para desenvolver
+
+- `npm test` (testes do entendedor, dos lembretes e dos sprites)
+- `npm run typecheck`
+- `npx expo lint`
+- `npx expo start --web` abre a versão web (guarda no navegador)
 
 ## Estrutura
 
-```
-src/
-  app/              telas (Expo Router)
-  cerebro/          entende as frases (regras + testes)
-  componentes/      Mandacaru.tsx + pixel/ (sprites em pixel art)
-  estado/           guardados (em memória na semana 1)
-  personalidade/    as falas do Mandacaru
-```
+- `src/cerebro`: entende a frase em português (regras, sem IA)
+- `src/personalidade`: as falas da amiga sincera nordestina
+- `src/lembretes`: planeja e agenda as notificações
+- `src/componentes/pixel`: o mandacaru em pixel art
+- `src/app`: telas (Casa, Guardados, Pessoas, Ajustes, Corrigir, Boas-vindas)

@@ -24,6 +24,18 @@ describe('entender: quem e tipo', () => {
     expect(r.pessoa).toBe('João');
   });
 
+  test('alguém me deve', () => {
+    const r = entender('O Pedro ficou de me mandar as fotos amanhã', AGORA);
+    expect(r.tipo).toBe('cobranca');
+    expect(r.pessoa).toBe('Pedro');
+    expect(r.direcao).toBe('me_devem');
+  });
+
+  test('eu devo para alguém', () => {
+    const r = entender('A Maria me pediu o relatório até sexta', AGORA);
+    expect(r.direcao).toBe('eu_devo');
+  });
+
   test('chefe vira pessoa', () => {
     const r = entender('minha chefe pediu os números de vendas', AGORA);
     expect(r.tipo).toBe('cobranca');

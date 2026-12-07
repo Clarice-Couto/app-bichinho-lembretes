@@ -11,11 +11,15 @@
 
 export type Tipo = 'tarefa' | 'cobranca' | 'ideia' | 'compra';
 
+/** numa cobrança: eu devo algo para a pessoa, ou a pessoa me deve algo */
+export type Direcao = 'eu_devo' | 'me_devem';
+
 export interface Entendimento {
   original: string;
   titulo: string;
   tipo: Tipo;
   pessoa?: string;
+  direcao?: Direcao;
   quando?: Date;
   /** true quando a pessoa disse um horário; false quando só disse o dia */
   temHora: boolean;
@@ -201,6 +205,8 @@ function descobrirQuando(
 function descobrirPessoa(original: string, norm: string): { pessoa?: string; trechos: Trecho[] } {
   const nome = '([A-ZÀ-Ý][a-zà-ÿ]+(?:\\s+[A-ZÀ-Ý][a-zà-ÿ]+)?)';
   const padroes: RegExp[] = [
+    // "O Pedro ficou de me mandar", "a Ana me deve", "o João vai me pagar"
+    new RegExp(`(?:^|\\s)(?:[oa]\\s+)?${nome}\\s+(?:ficou de|me deve|vai me|tem que me|prometeu)\\b`),
     // "A Maria me pediu", "Maria quer", "o João cobrou"
     new RegExp(`(?:^|\\s)(?:[oa]\\s+)?${nome}\\s+(?:me\\s+)?(?:pediu|pede|cobrou|cobra|quer|mandou|precisa)\\b`),
     // "prometi pra Maria", "devo pro João", "entregar para a Ana"
@@ -220,6 +226,10 @@ function descobrirPessoa(original: string, norm: string): { pessoa?: string; tre
     return { pessoa: palavra.charAt(0).toUpperCase() + palavra.slice(1), trechos: [] };
   }
   return { trechos: [] };
+}
+
+function descobrirDirecao(norm: string): Direcao {
+  return /\b(ficou de|me deve|vai me|tem que me|prometeu me|prometeu)\b/.test(norm) ? 'me_devem' : 'eu_devo';
 }
 
 function descobrirTipo(norm: string, pessoa?: string): Tipo {
@@ -255,7 +265,8 @@ export function entender(frase: string, agora: Date = new Date()): Entendimento 
   const { pessoa } = descobrirPessoa(original, norm);
   const tipo = descobrirTipo(norm, pessoa);
   const titulo = limparTitulo(original, trechos) || original;
-  return { original, titulo, tipo, pessoa, quando, temHora };
+  const direcao = tipo === 'cobranca' ? descobrirDirecao(norm) : undefined;
+  return { original, titulo, tipo, pessoa, direcao, quando, temHora };
 }
 
 const NOMES_DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
